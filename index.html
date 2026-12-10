@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kèrèsimesi 3.0 – Create Your DP</title>
+<meta name="description" content="Add your name and photo, then download your personalised Kèrèsimesi 3.0 Christmas Carol 2026 flyer.">
+<meta property="og:title" content="Kèrèsimesi 3.0 – Create Your DP">
+<meta property="og:description" content="Christmas Carol 2026 · 20th Dec · 3PM WAT · Glory Cathedral, Airport Road, Oba Ile 2nd Gate">
+<style>
+@font-face{font-family:"Anton";src:url("assets/Anton-Regular.ttf") format("truetype");font-display:swap}
+:root{--red:#8a0a0a;--deep:#5c0505;--gold:#f6c635;--cream:#fff7e0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--cream);
+  background:radial-gradient(circle at 50% 0,#b01212 0,var(--red) 40%,var(--deep) 100%) fixed}
+header{text-align:center;padding:22px 16px 8px}
+header h1{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.02em;margin:0;font-size:clamp(28px,6vw,44px);color:var(--gold);text-transform:uppercase}
+header p{margin:6px 0 0;opacity:.9;font-size:15px}
+main{max-width:980px;margin:0 auto;padding:12px 16px 40px;display:grid;gap:22px;grid-template-columns:1fr;align-items:start}
+@media(min-width:860px){main{grid-template-columns:minmax(0,420px) 1fr;gap:36px}}
+.stage{position:relative;width:100%;max-width:460px;margin:0 auto;border-radius:14px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.stage canvas{display:block;width:100%;height:auto}
+#grab{position:absolute;border-radius:50%;touch-action:none;cursor:pointer}
+#grab.has{cursor:grab}
+#grab.drag{cursor:grabbing}
+.panel{background:rgba(0,0,0,.28);border:1px solid rgba(246,198,53,.35);border-radius:16px;padding:20px;display:grid;gap:18px}
+label,.lab{font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:7px}
+input[type=text]{width:100%;padding:14px;font-size:18px;border-radius:10px;border:2px solid transparent;background:#fff;color:#111;font-weight:600}
+input[type=text]:focus{outline:none;border-color:var(--gold)}
+input[type=range]{width:100%;accent-color:var(--gold)}
+button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:14px 18px;cursor:pointer;font-size:17px}
+.btn-gold{background:var(--gold);color:#3b0000;width:100%}
+.btn-line{background:transparent;color:var(--cream);border:2px solid var(--gold);width:100%}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:active:not(:disabled){transform:translateY(1px)}
+.hint{font-size:13px;opacity:.8;margin:6px 0 0}
+#msg{min-height:20px;font-size:14px;color:#ffd7d7;margin:0}
+footer{text-align:center;font-size:12px;opacity:.7;padding:0 16px 24px}
+input[type=file]{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Kèrèsimesi 3.0</h1>
+  <p>Create your “I will be attending” DP in 3 steps</p>
+</header>
+
+<main>
+  <div class="stage">
+    <canvas id="cv" width="1080" height="1440" aria-label="Flyer preview"></canvas>
+    <div id="grab" role="button" aria-label="Photo area: tap to choose a photo, drag to reposition"></div>
+  </div>
+
+  <section class="panel">
+    <div>
+      <label for="name">1 · Your name</label>
+      <input id="name" type="text" maxlength="28" placeholder="e.g. Adesoji Adeniji" autocomplete="name">
+    </div>
+    <div>
+      <span class="lab">2 · Your photo</span>
+      <button class="btn-line" id="pick" type="button">Choose photo</button>
+      <input id="file" type="file" accept="image/*">
+      <div id="zoomWrap" hidden style="margin-top:14px">
+        <label for="zoom" style="margin-bottom:2px">Zoom</label>
+        <input id="zoom" type="range" min="100" max="400" value="100">
+        <p class="hint">Drag the photo inside the circle to reposition it.</p>
+      </div>
+    </div>
+    <div>
+      <span class="lab">3 · Download</span>
+      <button class="btn-gold" id="dl" type="button" disabled>Download my DP</button>
+      <button class="btn-line" id="share" type="button" style="margin-top:10px" hidden>Share / Save to Photos</button>
+      <p id="msg" role="status"></p>
+    </div>
+  </section>
+</main>
+<footer>Your photo stays on your device — nothing is uploaded anywhere.</footer>
+
+<script>
+(() => {
+  const W = 1080, H = 1440;
+  // photo circle on the template
+  const CX = 540.5, CY = 527, R = 251;
+  // name box on the template
+  const BOX = {x: 194, y: 846, w: 424, h: 70};
+
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  const $ = id => document.getElementById(id);
+  const nameIn = $('name'), file = $('file'), zoomIn = $('zoom'), dl = $('dl'), share = $('share'), msg = $('msg'), grab = $('grab');
+
+  // position the drag overlay exactly over the circle
+  grab.style.left   = ((CX - R) / W * 100) + '%';
+  grab.style.top    = ((CY - R) / H * 100) + '%';
+  grab.style.width  = (2 * R / W * 100) + '%';
+  grab.style.height = (2 * R / H * 100) + '%';
+
+  const tpl = new Image();
+  let tplReady = false, img = null, zoom = 1, offX = 0, offY = 0;
+
+  function clampOffsets() {
+    if (!img) return;
+    const s = Math.max(2 * R / img.width, 2 * R / img.height) * zoom;
+    const mx = Math.max(0, (img.width * s - 2 * R) / 2);
+    const my = Math.max(0, (img.height * s - 2 * R) / 2);
+    offX = Math.min(mx, Math.max(-mx, offX));
+    offY = Math.min(my, Math.max(-my, offY));
+  }
+
+  function drawPlaceholder() {
+    const g = ctx.createLinearGradient(0, CY - R, 0, CY + R);
+    g.addColorStop(0, '#4a0a0a'); g.addColorStop(1, '#250303');
+    ctx.fillStyle = g; ctx.fillRect(CX - R - 4, CY - R - 4, 2 * R + 8, 2 * R + 8);
+    ctx.fillStyle = 'rgba(246,198,53,.55)';
+    ctx.beginPath(); ctx.arc(CX, CY - 55, 62, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(CX, CY + 120, 118, 92, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#f6c635'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.font = '44px Anton, Impact, sans-serif';
+    ctx.fillText('TAP TO ADD YOUR PHOTO', CX, CY + 215);
+  }
+
+  function drawName() {
+    const text = (nameIn.value.trim() || 'Your Name').toUpperCase();
+    const maxW = BOX.w - 44, maxAsc = 40;
+    let size = 64;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#0d0d0d';
+    let m;
+    for (; size > 18; size--) {
+      ctx.font = size + 'px Anton, Impact, sans-serif';
+      m = ctx.measureText(text);
+      if (m.width <= maxW && m.actualBoundingBoxAscent <= maxAsc) break;
+    }
+    const asc = m.actualBoundingBoxAscent;
+    ctx.fillText(text, BOX.x + BOX.w / 2, BOX.y + BOX.h / 2 + asc / 2);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#8a0a0a'; ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(CX, CY, R + 4, 0, Math.PI * 2); ctx.clip();
+    if (img) {
+      clampOffsets();
+      const s = Math.max(2 * R / img.width, 2 * R / img.height) * zoom;
+      const w = img.width * s, h = img.height * s;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, CX - w / 2 + offX, CY - h / 2 + offY, w, h);
+    } else drawPlaceholder();
+    ctx.restore();
+    if (tplReady) ctx.drawImage(tpl, 0, 0, W, H);
+    drawName();
+    dl.disabled = !img;
+    grab.classList.toggle('has', !!img);
+  }
+
+  tpl.onload = () => { tplReady = true; draw(); };
+  tpl.src = 'assets/template.png';
+  if (document.fonts) document.fonts.load('60px Anton').then(draw).catch(() => {});
+
+  nameIn.addEventListener('input', draw);
+
+  function loadFile(f) {
+    if (!f || !f.type.startsWith('image/')) { msg.textContent = 'Please choose an image file.'; return; }
+    const url = URL.createObjectURL(f), im = new Image();
+    im.onload = () => {
+      img = im; zoom = 1; offX = offY = 0; zoomIn.value = 100;
+      $('zoomWrap').hidden = false; $('pick').textContent = 'Change photo'; msg.textContent = '';
+      draw(); URL.revokeObjectURL(url);
+    };
+    im.onerror = () => { msg.textContent = 'Could not read that image. Try a JPG or PNG.'; };
+    im.src = url;
+  }
+  $('pick').onclick = () => file.click();
+  file.onchange = () => { loadFile(file.files[0]); file.value = ''; };
+
+  zoomIn.addEventListener('input', () => { zoom = zoomIn.value / 100; draw(); });
+
+  // drag / pinch on the circle overlay
+  const ptrs = new Map(); let pinch0 = 0, zoom0 = 1, moved = false;
+  grab.addEventListener('pointerdown', e => {
+    grab.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, e); moved = false;
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); zoom0 = zoom; }
+    if (img) grab.classList.add('drag');
+  });
+  grab.addEventListener('pointermove', e => {
+    if (!ptrs.has(e.pointerId) || !img) return;
+    const prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, e);
+    const k = W / cv.getBoundingClientRect().width;
+    if (ptrs.size === 1) {
+      offX += (e.clientX - prev.clientX) * k; offY += (e.clientY - prev.clientY) * k;
+      if (Math.abs(e.clientX - prev.clientX) + Math.abs(e.clientY - prev.clientY) > 0) moved = true;
+    } else if (ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()];
+      const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+      zoom = Math.min(4, Math.max(1, zoom0 * d / pinch0)); zoomIn.value = Math.round(zoom * 100); moved = true;
+    }
+    draw();
+  });
+  const end = e => {
+    const wasSingle = ptrs.size === 1; ptrs.delete(e.pointerId);
+    if (!ptrs.size) grab.classList.remove('drag');
+    if (e.type === 'pointerup' && wasSingle && !moved && !img) file.click();
+  };
+  grab.addEventListener('pointerup', end); grab.addEventListener('pointercancel', end);
+  grab.addEventListener('wheel', e => {
+    if (!img) return; e.preventDefault();
+    zoom = Math.min(4, Math.max(1, zoom * (e.deltaY < 0 ? 1.06 : 1 / 1.06))); zoomIn.value = Math.round(zoom * 100); draw();
+  }, {passive: false});
+
+  // export
+  function fileName() {
+    const n = (nameIn.value.trim() || 'my').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'my';
+    return 'keresimesi-3-' + n + '.png';
+  }
+  const toBlob = () => new Promise(r => cv.toBlob(r, 'image/png'));
+  function check() {
+    if (!nameIn.value.trim()) { msg.textContent = 'Please type your name first.'; nameIn.focus(); return false; }
+    if (!img) { msg.textContent = 'Please add your photo first.'; return false; }
+    msg.textContent = ''; return true;
+  }
+  dl.onclick = async () => {
+    if (!check()) return;
+    const blob = await toBlob(), url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = fileName();
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    msg.textContent = 'Done! Check your downloads. See you on 20th Dec 🎄';
+  };
+  share.onclick = async () => {
+    if (!check()) return;
+    const f = new File([await toBlob()], fileName(), {type: 'image/png'});
+    try { await navigator.share({files: [f], title: 'I will be attending Kèrèsimesi 3.0'}); } catch (_) {}
+  };
+  try {
+    const t = new File([''], 't.png', {type: 'image/png'});
+    if (navigator.canShare && navigator.canShare({files: [t]})) share.hidden = false;
+  } catch (_) {}
+})();
+</script>
+</body>
+</html>
