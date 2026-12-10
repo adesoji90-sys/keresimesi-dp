@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kèrèsimesi 3.0 – Create Your DP</title>
+<meta name="theme-color" content="#8a0a0a">
 <meta name="description" content="Add your name and photo, then download your personalised Kèrèsimesi 3.0 Christmas Carol 2026 flyer.">
 <meta property="og:title" content="Kèrèsimesi 3.0 – Create Your DP">
 <meta property="og:description" content="Christmas Carol 2026 · 20th Dec · 3PM WAT · Glory Cathedral, Airport Road, Oba Ile 2nd Gate">
@@ -11,8 +12,9 @@
 @font-face{font-family:"Anton";src:url("assets/Anton-Regular.ttf") format("truetype");font-display:swap}
 :root{--red:#8a0a0a;--deep:#5c0505;--gold:#f6c635;--cream:#fff7e0}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--cream);
-  background:radial-gradient(circle at 50% 0,#b01212 0,var(--red) 40%,var(--deep) 100%) fixed}
+html{background:#5c0505;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--cream);
+  background:radial-gradient(circle at 50% 0,#b01212 0,var(--red) 40%,var(--deep) 100%) no-repeat}
 header{text-align:center;padding:22px 16px 8px}
 header h1{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.02em;margin:0;font-size:clamp(28px,6vw,44px);color:var(--gold);text-transform:uppercase}
 header p{margin:6px 0 0;opacity:.9;font-size:15px}
@@ -28,7 +30,7 @@ label,.lab{font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:up
 input[type=text]{width:100%;padding:14px;font-size:18px;border-radius:10px;border:2px solid transparent;background:#fff;color:#111;font-weight:600}
 input[type=text]:focus{outline:none;border-color:var(--gold)}
 input[type=range]{width:100%;accent-color:var(--gold)}
-button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:14px 18px;cursor:pointer;font-size:17px}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;font:inherit;font-weight:800;border:0;border-radius:12px;padding:14px 18px;cursor:pointer;font-size:17px}
 .btn-gold{background:var(--gold);color:#3b0000;width:100%}
 .btn-line{background:transparent;color:var(--cream);border:2px solid var(--gold);width:100%}
 button:disabled{opacity:.45;cursor:not-allowed}
@@ -55,21 +57,73 @@ button:active:not(:disabled){transform:translateY(1px)}
 .grow .dl1{background:var(--gold);color:#3b0000}
 .stage.wide{max-width:640px}
 @media(min-width:860px){main.wide{grid-template-columns:minmax(0,560px) 1fr}}
+@media(max-width:600px){
+  header{padding:16px 12px 6px}
+  header p{font-size:14px}
+  .tabs{gap:8px;padding:0 12px}
+  .tab{font-size:14px;padding:10px 6px}
+  .tab small{font-size:11px}
+  .both{padding:0 14px;font-size:13px}
+  main{padding:10px 12px 32px;gap:16px}
+  .stage{max-width:290px}
+  .stage.wide{max-width:100%}
+  .panel{padding:16px;gap:16px}
+  .grow{gap:6px}
+  .grow button{padding:0 12px}
+}
+@media(max-width:360px){.tab small{display:none}}
 footer{text-align:center;font-size:12px;opacity:.7;padding:0 16px 24px}
 input[type=file]{display:none}
+
+header{padding:28px 16px 12px}
+.eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,247,224,.75);margin-bottom:8px;font-weight:600}
+header h1{letter-spacing:.03em}
+header p{font-size:14px;letter-spacing:.06em;opacity:.85}
+.tabs{gap:0;border:1px solid rgba(246,198,53,.45);border-radius:12px;overflow:hidden;background:rgba(0,0,0,.25);padding:0;max-width:640px;margin:10px auto 0}
+.tab{border:0;border-radius:0;background:transparent;font-weight:700;padding:12px 10px;position:relative}
+.tab + .tab{border-left:1px solid rgba(246,198,53,.3)}
+.tab.on{background:var(--gold);color:#3b0000}
+.tab .tn{display:block;font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.75;font-weight:700;margin-bottom:2px}
+.tab small{font-weight:500}
+.tab .tick{display:none;font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;margin-top:3px}
+.tab.done .tick{display:block}
+.both{max-width:640px;font-size:14px;line-height:1.5;color:rgba(255,247,224,.88);margin-top:14px}
+.both b{color:var(--gold);font-weight:700}
+.stage{border-radius:6px;box-shadow:0 18px 44px rgba(0,0,0,.5);outline:1px solid rgba(246,198,53,.25)}
+.panel{background:rgba(0,0,0,.32);border:1px solid rgba(246,198,53,.28);border-radius:10px;padding:24px;gap:22px}
+label,.lab{font-size:12px;letter-spacing:.14em;font-weight:700}
+input[type=text]{border-radius:6px;font-weight:500;font-size:17px;padding:13px 14px}
+button{border-radius:6px;font-weight:700;font-size:15px;letter-spacing:.03em;padding:14px 18px}
+.btn-gold{box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.btn-line{border-width:1.5px}
+.grow button{border-radius:6px;font-size:14px}
+.grow .dl1{font-weight:700;letter-spacing:.04em}
+.grow button:last-child{font-size:20px;line-height:1}
+.nudge{border-radius:8px;font-size:14px;line-height:1.5}
+footer{opacity:.6;letter-spacing:.04em}
+@media(max-width:600px){
+  .eyebrow{font-size:10px;letter-spacing:.12em}
+  header p{font-size:12.5px;letter-spacing:.02em;white-space:nowrap}
+  header{padding:20px 12px 8px}
+  .tabs{margin:8px 12px 0}
+  .tab{font-size:14px;padding:10px 6px}
+  .tab .tn{font-size:9px}
+  .panel{padding:18px}
+}
 </style>
 </head>
 <body>
 <header>
+  <div class="eyebrow">Christ Life Church · The Glory Cathedral</div>
   <h1>Kèrèsimesi 3.0</h1>
-  <p>Christmas Carol 2026 · 20th Dec · 3PM WAT</p>
+  <p>Christmas Carol 2026 &nbsp;|&nbsp; 20th December &nbsp;|&nbsp; 3PM WAT</p>
 </header>
 
 <nav class="tabs" aria-label="Choose what to create">
-  <button class="tab on" id="tabDp" type="button">🎄 My DP<small>“I will be attending”</small><span class="tick">✓ Done</span></button>
-  <button class="tab" id="tabInv" type="button">💌 Invitation card<small>Invite a friend or family</small><span class="tick">✓ Done</span></button>
+  <button class="tab on" id="tabDp" type="button"><span class="tn">Step 1</span>My DP<small>“I will be attending” flyer</small><span class="tick">Completed</span></button>
+  <button class="tab" id="tabInv" type="button"><span class="tn">Step 2</span>Invitation Card<small>Invite friends and family</small><span class="tick">Completed</span></button>
 </nav>
-<p class="both">✨ <b>Please do both!</b> Post your DP, then send an invitation card to everyone you want to bring. Make as many cards as you like.</p>
+<p class="both"><b>We encourage you to complete both.</b> Share your DP, then send personalised invitation cards to everyone you would like to bring along.</p>
 
 <main class="tool" id="toolDp">
   <div class="stage">
@@ -97,7 +151,7 @@ input[type=file]{display:none}
       <button class="btn-gold" id="dl" type="button" disabled>Download my DP</button>
       <button class="btn-line" id="share" type="button" style="margin-top:10px" hidden>Share / Save to Photos</button>
       <p id="msg" role="status"></p>
-      <div class="nudge" id="nudgeDp">Great! Now invite someone to come with you 💌<br><button class="btn-gold" type="button" data-go="inv">Make an invitation card →</button></div>
+      <div class="nudge" id="nudgeDp">Your DP is ready. Next, invite others to join you.<br><button class="btn-gold" type="button" data-go="inv">Create invitation cards</button></div>
     </div>
   </section>
 </main>
@@ -110,7 +164,7 @@ input[type=file]{display:none}
     <div>
       <label>1 · Who are you inviting?</label>
       <div id="guests"></div>
-      <button class="btn-line" id="addG" type="button" style="margin-top:10px">＋ Add another guest</button>
+      <button class="btn-line" id="addG" type="button" style="margin-top:10px">+ Add another guest</button>
       <p class="hint">Add as many people as you like. Tap a name to preview its card.</p>
     </div>
     <div>
@@ -118,7 +172,7 @@ input[type=file]{display:none}
       <button class="btn-gold" id="dlAll" type="button" disabled>Download all cards</button>
       <button class="btn-line" id="shareI" type="button" style="margin-top:10px" hidden>Share all on WhatsApp / more</button>
       <p id="msgI" role="status"></p>
-      <div class="nudge" id="nudgeInv">Have you made your own DP yet? 🎄<br><button class="btn-gold" type="button" data-go="dp">Make my DP →</button></div>
+      <div class="nudge" id="nudgeInv">Have you created your own DP yet?<br><button class="btn-gold" type="button" data-go="dp">Create my DP</button></div>
     </div>
   </section>
 </main>
@@ -162,8 +216,9 @@ input[type=file]{display:none}
     ctx.beginPath(); ctx.arc(CX, CY - 55, 62, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.ellipse(CX, CY + 120, 118, 92, 0, Math.PI, 0); ctx.fill();
     ctx.fillStyle = '#f6c635'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-    ctx.font = '44px Anton, Impact, sans-serif';
-    ctx.fillText('TAP TO ADD YOUR PHOTO', CX, CY + 215);
+    ctx.font = '40px Anton, Impact, sans-serif';
+    ctx.fillText('TAP TO ADD', CX, CY + 175);
+    ctx.fillText('YOUR PHOTO', CX, CY + 222);
   }
 
   function drawName() {
@@ -271,7 +326,7 @@ input[type=file]{display:none}
     const a = document.createElement('a'); a.href = url; a.download = fileName();
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    msg.textContent = 'Done! Check your downloads. See you on 20th Dec 🎄';
+    msg.textContent = 'Downloaded. Check your downloads folder. We look forward to seeing you on 20th December.';
     markDone('dp');
   };
   share.onclick = async () => {
@@ -327,7 +382,7 @@ input[type=file]{display:none}
     paint(activeInput ? activeInput.value : '');
     const n = names().length;
     dlAll.disabled = n === 0;
-    dlAll.textContent = n > 1 ? 'Download all ' + n + ' cards (ZIP)' : 'Download invitation card';
+    dlAll.textContent = n > 1 ? 'Download all ' + n + ' cards' : 'Download invitation card';
     shareI.textContent = n > 1 ? 'Share all ' + n + ' cards' : 'Share on WhatsApp / more';
   }
   if (document.fonts) document.fonts.load('60px Anton').then(drawInvite).catch(() => {});
@@ -344,8 +399,8 @@ input[type=file]{display:none}
     const row = document.createElement('div'); row.className = 'grow';
     const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 30; inp.autocomplete = 'off';
     inp.placeholder = list.children.length ? 'Another guest’s name' : 'e.g. Sister Grace';
-    const one = document.createElement('button'); one.type = 'button'; one.className = 'dl1'; one.title = 'Download this card'; one.textContent = '⬇';
-    const del = document.createElement('button'); del.type = 'button'; del.title = 'Remove'; del.textContent = '✕';
+    const one = document.createElement('button'); one.type = 'button'; one.className = 'dl1'; one.title = 'Download this card'; one.textContent = 'Save';
+    const del = document.createElement('button'); del.type = 'button'; del.title = 'Remove'; del.setAttribute('aria-label','Remove guest'); del.textContent = '×';
     row.append(inp, one, del); list.appendChild(row);
     const activate = () => { list.querySelectorAll('input').forEach(i => i.classList.remove('act')); inp.classList.add('act'); activeInput = inp; drawInvite(); };
     inp.addEventListener('focus', activate);
@@ -354,7 +409,7 @@ input[type=file]{display:none}
     one.onclick = async () => {
       const n = inp.value.trim(); if (!n) { inp.focus(); return; }
       save(await blobOf(n), 'keresimesi-invite-' + slug(n) + '.jpg'); drawInvite();
-      msgI.textContent = 'Card for ' + n + ' downloaded 🎄'; markDone('inv');
+      msgI.textContent = 'Card for ' + n + ' downloaded.'; markDone('inv');
     };
     del.onclick = () => {
       row.remove();
@@ -368,32 +423,6 @@ input[type=file]{display:none}
   addRow(false);
   $('addG').onclick = () => addRow(true);
 
-  // minimal store-only ZIP writer (JPEGs are already compressed)
-  const crcT = (() => { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
-  const crc32 = u8 => { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = crcT[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
-  function makeZip(files) {
-    const enc = new TextEncoder(), parts = [], central = []; let off = 0;
-    for (const f of files) {
-      const nm = enc.encode(f.name), crc = crc32(f.data), sz = f.data.length;
-      const h = new DataView(new ArrayBuffer(30));
-      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
-      h.setUint16(10, 0, true); h.setUint16(12, 0x21, true); h.setUint32(14, crc, true); h.setUint32(18, sz, true); h.setUint32(22, sz, true);
-      h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
-      parts.push(new Uint8Array(h.buffer), nm, f.data);
-      const c = new DataView(new ArrayBuffer(46));
-      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
-      c.setUint16(14, 0x21, true); c.setUint32(16, crc, true); c.setUint32(20, sz, true); c.setUint32(24, sz, true);
-      c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
-      central.push(new Uint8Array(c.buffer), nm);
-      off += 30 + nm.length + sz;
-    }
-    const csz = central.reduce((a, b) => a + b.length, 0);
-    const e = new DataView(new ArrayBuffer(22));
-    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
-    e.setUint32(12, csz, true); e.setUint32(16, off, true);
-    return new Blob([...parts, ...central, new Uint8Array(e.buffer)], {type: 'application/zip'});
-  }
-
   async function makeAll() {
     const out = [], used = {};
     for (const n of names()) {
@@ -404,14 +433,17 @@ input[type=file]{display:none}
     drawInvite(); return out;
   }
   dlAll.onclick = async () => {
-    const cards = await makeAll(); if (!cards.length) return;
-    msgI.textContent = 'Preparing…';
-    if (cards.length === 1) save(cards[0].blob, cards[0].name);
-    else {
-      const files = []; for (const c of cards) files.push({name: c.name, data: new Uint8Array(await c.blob.arrayBuffer())});
-      save(makeZip(files), 'keresimesi-invitation-cards.zip');
+    if (!names().length) return;
+    dlAll.disabled = true; msgI.textContent = 'Preparing your cards…';
+    await new Promise(r => setTimeout(r, 30));
+    const cards = await makeAll();
+    for (let i = 0; i < cards.length; i++) {
+      msgI.textContent = 'Downloading ' + (i + 1) + ' of ' + cards.length + '…';
+      save(cards[i].blob, cards[i].name);
+      await new Promise(r => setTimeout(r, 700));
     }
-    msgI.textContent = cards.length + (cards.length > 1 ? ' cards downloaded in one ZIP. Unzip and send each one 🎄' : ' card downloaded 🎄');
+    dlAll.disabled = false;
+    msgI.textContent = cards.length + (cards.length > 1 ? ' cards downloaded as separate images. If some are missing, allow multiple downloads when your browser asks' : ' card downloaded');
     markDone('inv');
   };
   shareI.onclick = async () => {
