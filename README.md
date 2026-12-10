@@ -1,8 +1,7 @@
-# Kèrèsimesi 3.0 – DP Generator
+# Kèrèsimesi 3.0 – DP and Invitation Card Generator
 
-Visitors type their name, add a photo, and download a personalised flyer.
-Everything runs in the browser; photos are never uploaded.
+Two tools on one page, all in the browser (nothing is uploaded):
+- My DP: name + photo, download the "I will be attending" flyer
+- Invitation card: type a guest's name, download a card to send
 
-- `index.html` – the whole app
-- `assets/template.png` – flyer with a transparent photo circle and blank name box
-- `assets/Anton-Regular.ttf` – name font (SIL OFL)
+Files: index.html, assets/template.png, assets/invite.jpg, assets/Anton-Regular.ttf (SIL OFL)

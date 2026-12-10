@@ -35,6 +35,26 @@ button:disabled{opacity:.45;cursor:not-allowed}
 button:active:not(:disabled){transform:translateY(1px)}
 .hint{font-size:13px;opacity:.8;margin:6px 0 0}
 #msg{min-height:20px;font-size:14px;color:#ffd7d7;margin:0}
+
+.tabs{max-width:980px;margin:6px auto 0;padding:0 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tab{background:rgba(0,0,0,.3);color:var(--cream);border:2px solid rgba(246,198,53,.35);border-radius:14px;padding:12px 10px;text-align:center;font-size:15px;line-height:1.25}
+.tab small{display:block;font-weight:500;opacity:.85;font-size:12px;margin-top:3px}
+.tab.on{background:var(--gold);color:#3b0000;border-color:var(--gold)}
+.tab .tick{display:none}
+.tab.done .tick{display:inline}
+.both{max-width:980px;margin:12px auto 0;padding:0 16px;text-align:center;font-size:14px}
+.both b{color:var(--gold)}
+.nudge{display:none;background:rgba(246,198,53,.14);border:1px dashed var(--gold);border-radius:12px;padding:12px;font-size:14px;text-align:center}
+.nudge.show{display:block}
+.nudge button{margin-top:8px;padding:10px 14px;font-size:15px}
+.tool[hidden]{display:none}
+.grow{display:flex;gap:8px;margin-bottom:8px}
+.grow input{flex:1;min-width:0}
+.grow input.act{border-color:var(--gold);box-shadow:0 0 0 3px rgba(246,198,53,.3)}
+.grow button{padding:0 14px;font-size:18px;border-radius:10px;background:rgba(255,255,255,.15);color:#fff}
+.grow .dl1{background:var(--gold);color:#3b0000}
+.stage.wide{max-width:640px}
+@media(min-width:860px){main.wide{grid-template-columns:minmax(0,560px) 1fr}}
 footer{text-align:center;font-size:12px;opacity:.7;padding:0 16px 24px}
 input[type=file]{display:none}
 </style>
@@ -42,10 +62,16 @@ input[type=file]{display:none}
 <body>
 <header>
   <h1>Kèrèsimesi 3.0</h1>
-  <p>Create your “I will be attending” DP in 3 steps</p>
+  <p>Christmas Carol 2026 · 20th Dec · 3PM WAT</p>
 </header>
 
-<main>
+<nav class="tabs" aria-label="Choose what to create">
+  <button class="tab on" id="tabDp" type="button">🎄 My DP<small>“I will be attending”</small><span class="tick">✓ Done</span></button>
+  <button class="tab" id="tabInv" type="button">💌 Invitation card<small>Invite a friend or family</small><span class="tick">✓ Done</span></button>
+</nav>
+<p class="both">✨ <b>Please do both!</b> Post your DP, then send an invitation card to everyone you want to bring. Make as many cards as you like.</p>
+
+<main class="tool" id="toolDp">
   <div class="stage">
     <canvas id="cv" width="1080" height="1440" aria-label="Flyer preview"></canvas>
     <div id="grab" role="button" aria-label="Photo area: tap to choose a photo, drag to reposition"></div>
@@ -71,6 +97,28 @@ input[type=file]{display:none}
       <button class="btn-gold" id="dl" type="button" disabled>Download my DP</button>
       <button class="btn-line" id="share" type="button" style="margin-top:10px" hidden>Share / Save to Photos</button>
       <p id="msg" role="status"></p>
+      <div class="nudge" id="nudgeDp">Great! Now invite someone to come with you 💌<br><button class="btn-gold" type="button" data-go="inv">Make an invitation card →</button></div>
+    </div>
+  </section>
+</main>
+
+<main class="tool wide" id="toolInv" hidden>
+  <div class="stage wide">
+    <canvas id="cvI" width="2480" height="1748" aria-label="Invitation card preview"></canvas>
+  </div>
+  <section class="panel">
+    <div>
+      <label>1 · Who are you inviting?</label>
+      <div id="guests"></div>
+      <button class="btn-line" id="addG" type="button" style="margin-top:10px">＋ Add another guest</button>
+      <p class="hint">Add as many people as you like. Tap a name to preview its card.</p>
+    </div>
+    <div>
+      <span class="lab">2 · Download &amp; send</span>
+      <button class="btn-gold" id="dlAll" type="button" disabled>Download all cards</button>
+      <button class="btn-line" id="shareI" type="button" style="margin-top:10px" hidden>Share all on WhatsApp / more</button>
+      <p id="msgI" role="status"></p>
+      <div class="nudge" id="nudgeInv">Have you made your own DP yet? 🎄<br><button class="btn-gold" type="button" data-go="dp">Make my DP →</button></div>
     </div>
   </section>
 </main>
@@ -224,6 +272,7 @@ input[type=file]{display:none}
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     msg.textContent = 'Done! Check your downloads. See you on 20th Dec 🎄';
+    markDone('dp');
   };
   share.onclick = async () => {
     if (!check()) return;
@@ -233,6 +282,146 @@ input[type=file]{display:none}
   try {
     const t = new File([''], 't.png', {type: 'image/png'});
     if (navigator.canShare && navigator.canShare({files: [t]})) share.hidden = false;
+  } catch (_) {}
+
+  // ---------- tabs ----------
+  const tabs = {dp: $('tabDp'), inv: $('tabInv')}, tools = {dp: $('toolDp'), inv: $('toolInv')};
+  const nudges = {dp: $('nudgeDp'), inv: $('nudgeInv')}, done = {dp: false, inv: false};
+  function show(which) {
+    for (const k in tabs) { tabs[k].classList.toggle('on', k === which); tools[k].hidden = k !== which; }
+    window.scrollTo({top: 0, behavior: 'smooth'});
+    if (which === 'inv') drawInvite();
+  }
+  tabs.dp.onclick = () => show('dp'); tabs.inv.onclick = () => show('inv');
+  document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+  function markDone(k) {
+    done[k] = true; tabs[k].classList.add('done');
+    const other = k === 'dp' ? 'inv' : 'dp';
+    if (!done[other]) nudges[k].classList.add('show'); else nudges[k].classList.remove('show');
+  }
+
+  // ---------- invitation cards (many guests) ----------
+  const IW = 2480, IH = 1748;
+  const BAR = {cx: 1450, cy: 554.5, w: 860};
+  const cvI = $('cvI'), cx2 = cvI.getContext('2d'), list = $('guests'), dlAll = $('dlAll'), shareI = $('shareI'), msgI = $('msgI');
+  const inv = new Image(); let invReady = false, activeInput = null;
+  inv.onload = () => { invReady = true; drawInvite(); };
+  inv.src = 'assets/invite.jpg';
+
+  function paint(name) {
+    cx2.clearRect(0, 0, IW, IH);
+    cx2.fillStyle = '#8a0a0a'; cx2.fillRect(0, 0, IW, IH);
+    if (invReady) cx2.drawImage(inv, 0, 0, IW, IH);
+    const text = (name.trim() || 'Guest Name').toUpperCase();
+    let size = 80, m;
+    cx2.textAlign = 'center'; cx2.textBaseline = 'alphabetic';
+    cx2.fillStyle = name.trim() ? '#7a0000' : 'rgba(122,0,0,.35)';
+    for (; size > 20; size--) {
+      cx2.font = size + 'px Anton, Impact, sans-serif'; m = cx2.measureText(text);
+      if (m.width <= BAR.w && m.actualBoundingBoxAscent <= 62) break;
+    }
+    cx2.fillText(text, BAR.cx, BAR.cy + m.actualBoundingBoxAscent / 2);
+  }
+  const names = () => [...list.querySelectorAll('input')].map(i => i.value.trim()).filter(Boolean);
+  function drawInvite() {
+    paint(activeInput ? activeInput.value : '');
+    const n = names().length;
+    dlAll.disabled = n === 0;
+    dlAll.textContent = n > 1 ? 'Download all ' + n + ' cards (ZIP)' : 'Download invitation card';
+    shareI.textContent = n > 1 ? 'Share all ' + n + ' cards' : 'Share on WhatsApp / more';
+  }
+  if (document.fonts) document.fonts.load('60px Anton').then(drawInvite).catch(() => {});
+
+  const slug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'guest';
+  const blobOf = name => { paint(name); return new Promise(r => cvI.toBlob(r, 'image/jpeg', 0.92)); };
+  function save(blob, filename) {
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  function addRow(focus) {
+    const row = document.createElement('div'); row.className = 'grow';
+    const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 30; inp.autocomplete = 'off';
+    inp.placeholder = list.children.length ? 'Another guest’s name' : 'e.g. Sister Grace';
+    const one = document.createElement('button'); one.type = 'button'; one.className = 'dl1'; one.title = 'Download this card'; one.textContent = '⬇';
+    const del = document.createElement('button'); del.type = 'button'; del.title = 'Remove'; del.textContent = '✕';
+    row.append(inp, one, del); list.appendChild(row);
+    const activate = () => { list.querySelectorAll('input').forEach(i => i.classList.remove('act')); inp.classList.add('act'); activeInput = inp; drawInvite(); };
+    inp.addEventListener('focus', activate);
+    inp.addEventListener('input', drawInvite);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (inp.value.trim()) addRow(true); } });
+    one.onclick = async () => {
+      const n = inp.value.trim(); if (!n) { inp.focus(); return; }
+      save(await blobOf(n), 'keresimesi-invite-' + slug(n) + '.jpg'); drawInvite();
+      msgI.textContent = 'Card for ' + n + ' downloaded 🎄'; markDone('inv');
+    };
+    del.onclick = () => {
+      row.remove();
+      if (!list.children.length) addRow(false);
+      if (activeInput === inp) { activeInput = list.querySelector('input'); }
+      list.querySelectorAll('input').forEach(i => i.classList.toggle('act', i === activeInput)); drawInvite();
+    };
+    if (!activeInput) { activeInput = inp; inp.classList.add('act'); }
+    if (focus) inp.focus();
+  }
+  addRow(false);
+  $('addG').onclick = () => addRow(true);
+
+  // minimal store-only ZIP writer (JPEGs are already compressed)
+  const crcT = (() => { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = u8 => { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = crcT[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  function makeZip(files) {
+    const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+    for (const f of files) {
+      const nm = enc.encode(f.name), crc = crc32(f.data), sz = f.data.length;
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+      h.setUint16(10, 0, true); h.setUint16(12, 0x21, true); h.setUint32(14, crc, true); h.setUint32(18, sz, true); h.setUint32(22, sz, true);
+      h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+      parts.push(new Uint8Array(h.buffer), nm, f.data);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+      c.setUint16(14, 0x21, true); c.setUint32(16, crc, true); c.setUint32(20, sz, true); c.setUint32(24, sz, true);
+      c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+      central.push(new Uint8Array(c.buffer), nm);
+      off += 30 + nm.length + sz;
+    }
+    const csz = central.reduce((a, b) => a + b.length, 0);
+    const e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+    e.setUint32(12, csz, true); e.setUint32(16, off, true);
+    return new Blob([...parts, ...central, new Uint8Array(e.buffer)], {type: 'application/zip'});
+  }
+
+  async function makeAll() {
+    const out = [], used = {};
+    for (const n of names()) {
+      let base = 'keresimesi-invite-' + slug(n); used[base] = (used[base] || 0) + 1;
+      const name = base + (used[base] > 1 ? '-' + used[base] : '') + '.jpg';
+      out.push({name, blob: await blobOf(n)});
+    }
+    drawInvite(); return out;
+  }
+  dlAll.onclick = async () => {
+    const cards = await makeAll(); if (!cards.length) return;
+    msgI.textContent = 'Preparing…';
+    if (cards.length === 1) save(cards[0].blob, cards[0].name);
+    else {
+      const files = []; for (const c of cards) files.push({name: c.name, data: new Uint8Array(await c.blob.arrayBuffer())});
+      save(makeZip(files), 'keresimesi-invitation-cards.zip');
+    }
+    msgI.textContent = cards.length + (cards.length > 1 ? ' cards downloaded in one ZIP. Unzip and send each one 🎄' : ' card downloaded 🎄');
+    markDone('inv');
+  };
+  shareI.onclick = async () => {
+    const cards = await makeAll(); if (!cards.length) return;
+    const files = cards.map(c => new File([c.blob], c.name, {type: 'image/jpeg'}));
+    try { await navigator.share({files, text: 'You are specially invited to Kèrèsimesi 3.0 – Christmas Carol 2026, 20th Dec, 3PM. Glory Cathedral, Airport Road, Oba Ile 2nd Gate.'}); markDone('inv'); } catch (_) {}
+  };
+  try {
+    const t = new File([''], 't.jpg', {type: 'image/jpeg'});
+    if (navigator.canShare && navigator.canShare({files: [t]})) shareI.hidden = false;
   } catch (_) {}
 })();
 </script>
